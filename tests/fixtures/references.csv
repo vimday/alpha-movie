@@ -1,0 +1,13 @@
+platform,niche,creator,followers,published,url,distribution,views,hook,format,angle,trend,stage
+x,短剧,demo-a,930,2026-11-01,https://example.org/a1,organic,90,,,,,
+x,短剧,demo-a,930,2026-11-02,https://example.org/a2,organic,100,,,,,
+x,短剧,demo-a,930,2026-11-03,https://example.org/a3,organic,100,,,,,
+x,短剧,demo-a,930,2026-11-04,https://example.org/a4,organic,1000,空位,一镜到底,乘客,迟到的车,rising
+x,短剧,demo-a,930,2026-11-05,https://example.org/a5,organic,1400,空位,一镜到底,司机,迟到的车,rising
+x,短剧,demo-a,930,2026-11-06,https://example.org/a6,boosted,99000,倒计时,一镜到底,乘客,倒计时,fresh
+x,短剧,demo-b,4800,2026-11-01,https://example.org/b1,organic,200,,,,,
+x,短剧,demo-b,4800,2026-11-02,https://example.org/b2,organic,250,,,,,
+x,短剧,demo-b,4800,2026-11-03,https://example.org/b3,organic,230,,,,,
+x,短剧,demo-b,4800,2026-11-04,https://example.org/b4,organic,250,,,,,
+x,短剧,demo-b,4800,2026-11-05,https://example.org/b5,organic,4000,空位,正反打,家属,半张票,fresh
+x,短剧,demo-c,50,2026-11-05,https://example.org/c1,organic,500000,倒计时,一镜到底,家属,,

@@ -1,0 +1,87 @@
+{
+  "title": "十七楼的快递",
+  "source": "script.md",
+  "fps": 24,
+  "target_duration_s": 12,
+  "total_frames": 288,
+  "cast": {
+    "快递员": "夜班，左手托箱",
+    "收件人": "只在对讲机里出现"
+  },
+  "production": {
+    "looks": {
+      "coat": ["快递员", "蓝色防雨外套，左手托一只浅色纸箱"]
+    },
+    "setups": {
+      "panel": "特写电梯门楣的黑色显示窗，冷白顶灯",
+      "door": "从电梯内越过快递员右肩看空走廊，侧脸可见",
+      "audio": "全黑，声音延续"
+    },
+    "matches": [
+      {"field": "looks", "role": "快递员", "shots": ["S02", "S03", "S04"]},
+      {"field": "setup", "shots": ["S01", "S05"]}
+    ]
+  },
+  "shots": [
+    {
+      "id": "S01",
+      "title": "到站",
+      "edit": {"start_frame": 0, "end_frame": 48, "frames": 48, "duration_s": 2},
+      "action": "黑色显示窗映着微微晃动的灯管，电梯停稳。显示窗不出字。",
+      "speaker": "", "zh_sub": "",
+      "video_prompt": "黑色显示窗映着微微晃动的灯管，电梯停稳。显示窗不出字。",
+      "gen_duration_s": 4,
+      "production": {"route": "hybrid", "setup": "panel", "looks": [], "post": "在显示窗合成楼层数字 17。"}
+    },
+    {
+      "id": "S02",
+      "title": "无人接件",
+      "edit": {"start_frame": 48, "end_frame": 96, "frames": 48, "duration_s": 2},
+      "action": "电梯门打开，快递员把箱子推向空走廊。",
+      "speaker": "", "zh_sub": "",
+      "video_prompt": "电梯门打开，快递员把箱子推向空走廊。",
+      "gen_duration_s": 6,
+      "production": {"route": "gflow", "setup": "door", "looks": ["coat"], "unit": "door-open"}
+    },
+    {
+      "id": "S03",
+      "title": "收手",
+      "edit": {"start_frame": 96, "end_frame": 144, "frames": 48, "duration_s": 2},
+      "action": "快递员把纸箱收回胸前，侧过脸。",
+      "speaker": "快递员", "zh_sub": "这回你自己来拿。", "voice": [100, 148], "record": "同期",
+      "video_prompt": "快递员把纸箱收回胸前，侧过脸。快递员说\"这回你自己来拿。\"",
+      "gen_duration_s": 6,
+      "production": {"route": "gflow", "setup": "door", "looks": ["coat"], "unit": "door-open"}
+    },
+    {
+      "id": "S04",
+      "title": "背后的声音",
+      "edit": {"start_frame": 144, "end_frame": 216, "frames": 72, "duration_s": 3},
+      "action": "快递员盯住走廊，手指捏皱了纸箱的一角。",
+      "speaker": "收件人", "zh_sub": "我在你后面。", "voice": [156, 198], "record": "独录",
+      "video_prompt": "快递员盯住走廊，手指捏皱了纸箱的一角。对讲机里响起\"我在你后面。\"",
+      "gen_duration_s": 4,
+      "production": {"route": "gflow", "setup": "door", "looks": ["coat"]}
+    },
+    {
+      "id": "S05",
+      "title": "楼层没变",
+      "edit": {"start_frame": 216, "end_frame": 264, "frames": 48, "duration_s": 2},
+      "action": "镜头回到显示窗。",
+      "speaker": "", "zh_sub": "",
+      "video_prompt": "镜头回到显示窗。",
+      "gen_duration_s": 0,
+      "production": {"route": "reuse", "setup": "panel", "looks": [], "source": "S01", "in_frame": 48, "post": "延用首镜数字，保留反光。"}
+    },
+    {
+      "id": "S06",
+      "title": "签收",
+      "edit": {"start_frame": 264, "end_frame": 288, "frames": 24, "duration_s": 1},
+      "action": "画面切黑。",
+      "speaker": "", "zh_sub": "",
+      "video_prompt": "画面切黑。",
+      "gen_duration_s": 0,
+      "production": {"route": "local", "setup": "audio", "looks": [], "post": "黑场，箱子里传来签收提示音。"}
+    }
+  ]
+}

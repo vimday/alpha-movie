@@ -1,0 +1,4 @@
+interface:
+  display_name: "电影对白审读与改写"
+  short_description: "从对手的反应和镜头动作入手，诊断中文对白的套话并保留人物自己的口气"
+  default_prompt: "用 $cinema-de-ai-writing 读这场戏，给我一版能供演员排练的中文对白。"

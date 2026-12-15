@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:">
+<title>短片试映 · Alpha Movie</title>
+<style>
+:root{color-scheme:dark;--gold:#ffc583;--fg:#f8f1e5;--sub:#c4beb3;--line:#ffffff26;--ink:#111213}
+*{box-sizing:border-box}
+body{background:#101113;color:var(--fg);font:16px/1.7 system-ui,"PingFang SC",sans-serif;margin:0;padding:0 6vw;min-height:100svh}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header,footer,main{max-width:1080px;margin:auto}
+header{height:82px;border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.14em}
+header b{display:flex;align-items:center;gap:13px;font-family:Helvetica,Arial,sans-serif}
+header i{position:relative;width:18px;height:18px;background:var(--gold);clip-path:polygon(50% 0,100% 100%,70% 100%,50% 57%,31% 100%,0 100%)}
+main{min-height:calc(100svh - 150px);display:grid;align-items:center;padding:36px 0}
+footer{min-height:68px;border-top:1px solid var(--line);font-size:12px;color:#aaa69f}
+section{width:min(100%,680px);margin:auto}
+#lobby{width:100%;display:grid;grid-template-columns:1fr .88fr;gap:7%;align-items:center}
+.art{overflow:hidden;background:linear-gradient(147deg,#1f2528,#161719);border:1px solid var(--line);border-radius:2px}
+.art svg{display:block;width:100%;height:auto}
+small{font:12px/1.5 ui-monospace,monospace;letter-spacing:.16em;color:var(--gold)}
+h1,h2{font-family:Songti SC,STSong,serif;font-weight:600;line-height:1.22;letter-spacing:.045em;margin:16px 0}
+h1{font-size:clamp(42px,5.7vw,76px)}
+h2{font-size:clamp(26px,3.3vw,39px)}
+p{color:var(--sub);max-width:30em;margin:18px 0 30px}
+button,.btn{background:var(--gold);color:#23160a;cursor:pointer;border:1px solid transparent;min-height:48px;padding:12px 24px;border-radius:40px;font:600 15px system-ui;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;gap:15px}
+button:hover,.btn:hover{filter:brightness(1.12)}
+button:focus-visible,.btn:focus-visible,input:focus-visible+span,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.quiet{background:none;color:var(--sub);border-color:var(--line);font-size:14px;font-weight:400}
+.subtle{font-size:13px;color:var(--sub);display:block;margin:18px 0}
+.choice{display:flex;gap:10px;margin:24px 0;flex-wrap:wrap}
+.choice label{position:relative;flex:auto;text-align:center}
+.choice input{position:absolute;width:1px;height:1px;opacity:0}
+.choice span{border:1px solid #ffffff36;display:block;padding:11px 16px;cursor:pointer;border-radius:5px}
+.choice input:checked+span{background:#ffc5831c;color:var(--gold);border-color:var(--gold)}
+textarea{display:block;font:inherit;resize:vertical;background:#1b1d21;border:1px solid #ffffff36;border-radius:5px;color:inherit;width:100%;padding:12px;margin:9px 0 20px}
+input{accent-color:var(--gold)}
+[hidden]{display:none!important}
+#theatre{width:100%;position:relative}
+video{display:block;aspect-ratio:16/9;width:100%;max-height:74svh;background:black;object-fit:contain}
+body.showing{background:black;padding:0}
+body.showing main{min-height:100svh;padding:0;max-width:none}
+body.showing header,body.showing footer{display:none}
+body.showing video{max-height:100svh}
+#resume{position:absolute;inset:0;margin:auto;height:50px;width:max-content}
+@media(max-width:760px){
+header{height:64px}main{padding:25px 0;min-height:calc(100svh - 130px)}
+#lobby{grid-template-columns:1fr;gap:26px}.art{order:-1;height:clamp(110px,22svh,180px)}.art svg{height:100%;object-fit:cover}
+.row{flex-wrap:wrap}.choice{gap:6px}.choice span{padding:10px 8px}
+footer{font-size:11px}.btn,button{padding:12px 18px}
+}
+</style>
+<header><b><i></i>ALPHA MOVIE</b><span id="step">内部试映</span></header>
+<main>
+<section id="lobby">
+<div>
+<small>PRIVATE SCREENING</small>
+<h1>短片试映</h1>
+<p>请打开声音。影片会分三段播放。每次停下时，写下你当时的想法。没有标准答案。</p>
+<button id="begin">开始观看 <span aria-hidden="true">▶</span></button>
+<label class="subtle"><input id="known" type="checkbox"> 我之前看过这部片或读过剧本</label>
+</div>
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 440 460" preserveAspectRatio="xMidYMid slice">
+<defs>
+<radialGradient id="glow" cx=".17" cy=".5" r=".86"><stop stop-color="#ffa655" stop-opacity=".4"/><stop offset="1" stop-color="#ff8a45" stop-opacity="0"/></radialGradient>
+<linearGradient id="beam"><stop stop-color="#ffde9e"/><stop offset="1" stop-color="#c5652e" stop-opacity=".07"/></linearGradient>
+<pattern id="grid" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".57" fill="#fff" opacity=".36"/></pattern>
+</defs>
+<rect width="440" height="460" fill="url(#glow)"/>
+<path d="M76 227L479 12V448L76 233Z" fill="url(#beam)"/>
+<path d="M76 227L479 12M76 233L479 448M76 230H479M76 230L479 107M76 230L479 353" stroke="#ffc889" stroke-opacity=".24"/>
+<g fill="none" stroke="#ffe0b7" stroke-opacity=".24"><ellipse cx="164" cy="230" rx="11" ry="48"/><ellipse cx="259" cy="230" rx="23" ry="98"/><ellipse cx="365" cy="230" rx="33" ry="157"/></g>
+<rect x="71" y="204" width="6" height="52" rx="3" fill="#fff3d8"/>
+<rect width="440" height="460" fill="url(#grid)"/>
+</svg>
+</div>
+</section>
+<section id="theatre" hidden><video id="film" playsinline disablepictureinpicture></video><button id="resume" hidden>继续播放 ▶</button></section>
+<section id="questions" hidden>
+<form id="feedback" autocomplete="off">
+<div id="one" hidden>
+<small>01 / 03</small><h2>你还想看下去吗？</h2>
+<div class="choice">
+<label><input type="radio" name="interest" value="yes" required><span>想看</span></label>
+<label><input type="radio" name="interest" value="unsure"><span>说不准</span></label>
+<label><input type="radio" name="interest" value="no"><span>不太想</span></label>
+</div>
+<label>刚才发生了什么？<textarea name="first" rows="2" maxlength="500" required placeholder="按第一印象写。不清楚也可以直接说。"></textarea></label>
+<label>此刻你最想知道什么？（选填）<textarea name="curious" rows="2" maxlength="500"></textarea></label>
+</div>
+<div id="two" hidden>
+<small>02 / 03</small><h2>到这里，你觉得主角想做什么？</h2>
+<label>用自己的话说说看。<textarea name="request" rows="3" maxlength="500" required></textarea></label>
+<label>哪句听着最不像平常说话？（选填）<textarea name="line" rows="2" maxlength="500"></textarea></label>
+</div>
+<div id="three" hidden>
+<small>03 / 03</small><h2>最后发生了什么？</h2>
+<label>你记得哪个动作？它让你想起开头的什么？<textarea name="ending" rows="3" maxlength="500" required></textarea></label>
+<label>哪里没看懂，或和你起初想的不一样？（选填）<textarea name="unclear" rows="2" maxlength="500"></textarea></label>
+</div>
+<div class="row"><button id="next" type="submit">看下一段 →</button><button id="finish" type="submit" class="quiet">到这里结束</button></div>
+</form>
+</section>
+<section id="done" hidden>
+<small>END OF SCREENING</small><h2>谢谢你来看。</h2>
+<p>回答仅保存在本页内存中。请下载匿名答卷，交给放映者。关闭页面或换下一位后，未下载的回答会丢失。</p>
+<div class="row"><a id="save" class="btn">下载匿名答卷 ↓</a><button id="again" class="quiet" hidden>下一位观众 →</button></div>
+</section>
+<section id="fail" hidden><h2>播放中断</h2><p>请用支持 H.264 的浏览器打开原始 HTML 文件。本次中断不计入试映结果。</p></section>
+</main>
+<footer><span>离线放映　·　匿名作答</span><span>不录音，不联网</span></footer>
+<script id="data" type="application/json">__PACK__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const pack = JSON.parse($("data").textContent);
+$("data").remove();
+const form = $("feedback"), film = $("film"), groups = ["one","two","three"];
+const variants = Object.keys(pack.heads);
+const storageKey = "screening-order-" + pack.revision;
+let stage = 0, response, liveURL, waiting = false, queue = [];
+try { queue = JSON.parse(localStorage.getItem(storageKey) || "[]"); } catch {}
+function assign(known) {
+  const random = n => Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296 * n);
+  if (known) return variants[random(variants.length)];
+  if (!Array.isArray(queue) || !queue.length || queue.some(v => !variants.includes(v))) queue = [...variants];
+  const chosen = queue.splice(random(queue.length),1)[0];
+  try { localStorage.setItem(storageKey,JSON.stringify(queue)); } catch {}
+  return chosen;
+}
+function show(id) {
+  document.body.classList.toggle("showing", id === "theatre");
+  for (const s of document.querySelectorAll("main > section")) s.hidden = s.id !== id;
+  window.scrollTo(0,0);
+}
+function resume() {
+  $("resume").hidden = true;
+  film.play().catch(() => { if (film.error) show("fail"); else $("resume").hidden = false; });
+}
+function project() {
+  waiting = false;
+  const segment = [pack.heads[response.variant],pack.scene,pack.rest][stage];
+  const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(segment) :
+    Uint8Array.from(atob(segment), x => x.charCodeAt(0));
+  if (liveURL) URL.revokeObjectURL(liveURL);
+  liveURL = URL.createObjectURL(new Blob([bytes],{type:"video/mp4"}));
+  film.src = liveURL;
+  show("theatre");
+  resume();
+}
+$("begin").onclick = () => {
+  const known = $("known").checked;
+  response = {experiment:pack.experiment,revision:pack.revision,id:crypto.randomUUID(),
+    variant:assign(known),known,answers:{}};
+  project();
+};
+film.onerror = () => show("fail");
+film.onpause = () => { if (!film.ended) $("resume").hidden = false; };
+film.onplaying = () => $("resume").hidden = true;
+$("resume").onclick = resume;
+film.onclick = () => { if (!film.paused) film.pause(); };
+film.onended = () => {
+  waiting = true;
+  groups.forEach((id,i) => {
+    $(id).hidden = i !== stage;
+    for (const field of $(id).querySelectorAll("textarea,input")) field.disabled = i !== stage;
+  });
+  $("step").textContent = "观后记录";
+  $("next").textContent = stage === 2 ? "完成答卷 →" : "看下一段 →";
+  $("finish").hidden = stage === 2;
+  show("questions");
+};
+form.oninput = e => e.target.setCustomValidity("");
+form.onsubmit = e => {
+  e.preventDefault();
+  if (!waiting) return;
+  for (const field of form.querySelectorAll("textarea:enabled[required]")) {
+    if (!field.value.trim()) { field.setCustomValidity("请填写你的第一印象。");field.reportValidity();return; }
+  }
+  for (const [key,value] of new FormData(form)) response.answers[key] = value.trim();
+  response.stages = ++stage;
+  if (stage < 3 && e.submitter !== $("finish")) return project();
+  waiting = false;
+  $("step").textContent = "放映结束";
+  $("save").href = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(response));
+  $("save").download = "screening-" + response.id + ".json";
+  show("done");
+};
+$("save").onclick = () => { $("again").hidden = false; };
+$("again").onclick = () => {
+  $("save").removeAttribute("href");
+  $("again").hidden = true;
+  $("known").checked = false;
+  form.reset();
+  response = null;
+  stage = 0;
+  $("step").textContent = "内部试映";
+  show("lobby");
+};
+</script>
+</html>

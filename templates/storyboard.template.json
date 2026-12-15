@@ -1,0 +1,27 @@
+{
+  "title": "楼层灯",
+  "suffix_base": "冷白灯，拉丝金属，固定机位。无字幕，没有背景音乐。",
+  "defaults": {
+    "aspect": "16:9",
+    "previs_resolution": "360p",
+    "final_resolution": "720p",
+    "take_version": "v1"
+  },
+  "characters": {},
+  "shots": [
+    {
+      "id": "S01",
+      "title": "到站",
+      "engine": "gflow",
+      "model": "omni-1.2-flash",
+      "mode": "t2v",
+      "gen_duration_s": 4,
+      "prompt": "电梯门楣的黑色显示窗映着晃动的灯管，电梯停稳。显示窗没有文字。"
+    },
+    {
+      "id": "S02",
+      "engine": "post",
+      "title": "本地合成楼层数字"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+experiment,round,variant,platform,account,published,url,distribution,window_hours,views,held_3s,completed,shares,saves
+demo-elevator-01,01,A,x,demo,2026-11-01,https://example.org/e1,organic,48,1000,580,200,20,4
+demo-elevator-01,01,B,x,demo,2026-11-02,https://example.org/e2,organic,48,800,520,170,14,3
+demo-elevator-01,02,A,x,demo,2026-11-15,https://example.org/e3,organic,48,2000,1300,540,21,7
+demo-elevator-01,02,B,x,demo,2026-11-16,https://example.org/e4,organic,48,1000,680,245,11,3
+demo-elevator-01,03,A,x,demo,2026-11-29,https://example.org/e5,organic,48,820,500,210,13,4
+demo-elevator-01,03,B,x,demo,2026-11-30,https://example.org/e6,paid,48,25000,24000,14000,800,200

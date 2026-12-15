@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:">
+<title>导演审片 · Alpha Movie</title>
+<style>
+:root{color-scheme:dark;--gold:#ffc583;--line:#ffffff24;--sub:#bab9b4;--panel:#1c1e20}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1680px;background:#101113;color:#f8f1e5;font:14px/1.6 system-ui,"PingFang SC",sans-serif;padding:0 3vw 2em}
+header,footer,.bar{display:flex;align-items:center;gap:8px}
+header,footer{padding:18px 0;justify-content:space-between;color:var(--sub);flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.12em}
+header b{color:var(--gold);letter-spacing:.16em}
+footer{border-top:1px solid var(--line);font-size:12px}
+h1{font:600 clamp(22px,2.5vw,36px)/1.25 "Songti SC",serif;margin:0}
+h2{font-size:16px;margin:0 auto 0 0}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(306px,25vw,380px);gap:2.5vw;margin:24px 0}
+section,aside{min-width:0}
+.bar{flex-wrap:wrap}
+#source{overflow-wrap:anywhere;color:var(--sub);font-size:12px;margin-left:auto}
+#screen{position:relative;cursor:crosshair;touch-action:none;user-select:none;background:black;margin:16px 0}
+video{width:100%;display:block;pointer-events:none}
+#box{position:absolute;pointer-events:none;border:2px solid var(--gold);box-shadow:0 0 0 1px #0009,inset 0 0 0 1px #0009}
+#box.draft{border-style:dashed}
+button,select,textarea{border:1px solid var(--line);border-radius:5px;background:var(--panel);color:inherit;font:inherit;padding:7px 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--gold)}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold)}
+.accent{background:var(--gold);color:#221505;font-weight:600}
+#play{min-width:5em}
+#shot{flex:1;min-width:0;text-overflow:ellipsis}
+#seek{width:100%;accent-color:var(--gold);cursor:pointer;margin:16px 0 12px}
+code,output{font:14px ui-monospace,monospace;color:var(--gold)}
+#frame{color:var(--sub)}
+#clock{font-size:18px;margin-left:auto}
+p{font-size:13px;color:var(--sub);margin:10px 0}
+textarea{display:block;width:100%;resize:vertical;cursor:text;margin:12px 0}
+#target{margin-right:auto}
+#notice{color:var(--gold);min-height:1.6em}
+#notes{overflow-y:auto;max-height:52vh}
+.note{display:flex;border-top:1px solid var(--line);align-items:start;padding:6px 0}
+.note button{background:none;text-align:left;border:none}
+.note button:first-child{flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
+.note button:last-child{font-size:17px;color:var(--sub)}
+.note button:hover,.note.active{background:#ffc58310}
+.note code{display:block;font-size:12px;margin-bottom:5px}
+[hidden]{display:none!important}
+@media(max-width:860px){main{grid-template-columns:100%;gap:18px}#notes{max-height:none}.bar{gap:6px}button,select{padding:6px 9px}}
+</style>
+
+<header><b>ALPHA MOVIE　/　导演审片</b><span>离线工作台　·　批注仅留在本页，关闭前请导出</span></header>
+<main>
+<section>
+  <div class="bar"><h1 id="title"></h1><span id="source"></span></div>
+  <div id="screen" title="在画面上拖框标记">
+    <video id="movie" playsinline preload="auto"></video>
+    <div id="box" hidden></div>
+  </div>
+  <div class="bar">
+    <button id="play" class="accent">播放</button>
+    <button id="prev" title="上一帧（←）">−1 帧</button><button id="next" title="下一帧（→）">+1 帧</button>
+    <output id="clock"></output><output id="frame"></output>
+  </div>
+  <input type="range" id="seek" min="0" step="1" value="0" aria-label="定位绝对帧">
+  <div class="bar">
+    <button id="back">上一镜</button><select id="shot" aria-label="跳到镜头"></select><button id="forward">下一镜</button>
+  </div>
+  <p>在画面上拖框，或直接写下整帧意见。空格播放或暂停，← → 逐帧。帧号从 0 起，时码末两位为帧。</p>
+</section>
+<aside>
+  <div class="bar">
+    <h2 id="count">批注</h2>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <button id="load">导入</button><button id="save">导出 JSON</button>
+  </div>
+  <textarea rows="3" spellcheck="false" id="text" aria-label="批注内容" placeholder="这里看到了什么？具体要改哪一处？"></textarea>
+  <div class="bar">
+    <code id="target"></code><button id="clear" hidden>清框</button><button class="accent" id="add">记下批注</button>
+  </div>
+  <p id="notice" role="status"></p>
+  <div id="notes"></div>
+</aside>
+</main>
+<footer><span id="version"></span><span>导入仅合并同版批注，自动去重。点击批注回看对应帧。</span></footer>
+<script type="application/json" id="meta">@@META@@</script>
+<script type="application/octet-stream" id="clip">@@VIDEO@@</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const {movie, title, fps, total, shots, lock, notes:initial} = JSON.parse($('meta').textContent);
+const v = $('movie'), screenArea = $('screen'), box = $('box'), text = $('text');
+function videoSource(clip) {
+  const bytes = atob(clip.textContent);
+  clip.remove();
+  const data = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i++) data[i] = bytes.charCodeAt(i);
+  return URL.createObjectURL(new Blob([data], {type:'video/mp4'}));
+}
+v.src = videoSource($('clip'));
+$('title').textContent = title || movie;
+$('source').textContent = movie + '　·　' + fps + ' fps　·　' + shots.length + ' 镜';
+$('version').textContent = 'SHA-256　影片 ' + lock.movie_sha256.slice(0,12) + '　分镜 ' + lock.board_sha256.slice(0,12);
+$('seek').max = total - 1;
+for (const shot of shots) $('shot').add(new Option(shot.id + '　' + shot.title, shot.start));
+
+const notes = [];
+let frame = 0, draft = null, selected = null, drag = null;
+const shotAt = f => shots.find(s => f < s.end);
+function timecode(f) {
+  const s = Math.floor(f / fps);
+  return [Math.floor(s/3600), Math.floor(s/60)%60, s%60, f%fps].map(n => String(n).padStart(2,'0')).join(':');
+}
+function display(f) {
+  frame = Math.min(total - 1, Math.max(0, f));
+  $('clock').textContent = timecode(frame);
+  $('frame').textContent = 'F' + frame;
+  $('seek').value = frame;
+  $('shot').value = shotAt(frame).start;
+  const target = draft?.frame ?? frame;
+  $('target').textContent = shotAt(target).id + ' · F' + target;
+  $('clear').hidden = !draft?.rect;
+  const pending = draft?.frame === frame;
+  const shown = selected?.frame === frame ? selected : notes.find(n => n.frame === frame);
+  const r = (pending ? draft : shown)?.rect;
+  box.hidden = !r || !v.paused;
+  if (!box.hidden) {
+    box.classList.toggle('draft',pending);
+    ['left','top','width','height'].forEach((k,i) => box.style[k] = 100*r[i]+'%');
+  }
+}
+function seek(f) {
+  v.pause();
+  display(f);
+  v.currentTime = (frame + 0.5) / fps;
+}
+function toggle() {
+  if (!v.paused) { v.pause(); return; }
+  if (frame === total-1) seek(0);
+  v.play().catch(() => $('notice').textContent = '无法播放，请检查浏览器的 H.264 支持。');
+}
+v.onended = () => display(total - 1);
+v.onplay = () => { $('play').textContent='暂停'; box.hidden=true; };
+v.onpause = () => { $('play').textContent='播放'; display(frame); };
+v.onerror = () => $('notice').textContent='无法解码影片，请检查浏览器的 H.264 支持。';
+if (v.requestVideoFrameCallback) {
+  function tick(_, meta) {
+    if (!v.paused && !v.seeking) display(Math.round(meta.mediaTime*fps));
+    v.requestVideoFrameCallback(tick);
+  }
+  v.requestVideoFrameCallback(tick);
+} else v.ontimeupdate = () => { if (!v.paused) display(Math.floor(v.currentTime*fps)); };
+$('play').onclick = toggle;
+$('prev').onclick = () => seek(frame - 1);
+$('next').onclick = () => seek(frame + 1);
+$('seek').oninput = e => seek(+e.target.value);
+$('shot').onchange = e => seek(+e.target.value);
+$('back').onclick = () => seek(shots[Math.max(0,$('shot').selectedIndex - 1)].start);
+$('forward').onclick = () => seek(shots[Math.min(shots.length-1,$('shot').selectedIndex + 1)].start);
+document.onkeydown = e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches('textarea,select,input')) return;
+  if (e.key === 'ArrowLeft') seek(frame - 1);
+  else if (e.key === 'ArrowRight') seek(frame + 1);
+  else if (e.key === ' ') toggle();
+  else return;
+  e.preventDefault();
+};
+
+function point(e) {
+  const r = screenArea.getBoundingClientRect();
+  return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height].map(x => Math.max(0,Math.min(1,x)));
+}
+screenArea.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  seek(frame);
+  screenArea.setPointerCapture(e.pointerId);
+  drag = point(e);
+};
+screenArea.onpointermove = e => {
+  if (!drag || !e.isPrimary) return;
+  const [a,b] = drag, [x,y] = point(e);
+  const rect = [Math.min(x,a), Math.min(y,b), Math.abs(x-a), Math.abs(y-b)];
+  if (rect[2]*screenArea.clientWidth < 3 || rect[3]*screenArea.clientHeight < 3) return;
+  draft = {frame, rect};
+  display(frame);
+};
+screenArea.onpointerup = screenArea.onpointermove;
+screenArea.onlostpointercapture = () => { drag = null; };
+text.onfocus = () => v.pause();
+text.oninput = () => {
+  if (text.value && !draft) draft = {frame};
+  if (!text.value && !draft?.rect) draft = null;
+  display(frame);
+};
+$('clear').onclick = () => { draft = text.value ? {frame:draft.frame} : null; display(frame); };
+
+function render() {
+  notes.sort((a,b) => a.frame - b.frame);
+  $('count').textContent = '批注　' + notes.length;
+  $('notes').replaceChildren();
+  for (const n of notes) {
+    const row = document.createElement('div'), go = document.createElement('button');
+    const tag = document.createElement('code'), del = document.createElement('button');
+    row.className = 'note' + (selected === n ? ' active' : '');
+    tag.textContent = shotAt(n.frame).id + '　' + timecode(n.frame) + '　F' + n.frame + (n.rect?'　▣':'');
+    go.append(tag,n.text);
+    go.onclick = () => { selected = n; seek(n.frame); render(); };
+    del.textContent = '×';
+    del.title = '移除批注';
+    del.setAttribute('aria-label', '移除 F' + n.frame + ' 的批注');
+    del.onclick = () => {
+      notes.splice(notes.indexOf(n),1);
+      if (selected === n) selected = null;
+      render(); display(frame);
+    };
+    row.append(go,del);
+    $('notes').append(row);
+  }
+}
+function merge(items) {
+  const unique = new Map(notes.map(n => [JSON.stringify(n),n]));
+  for (const n of items) {
+    const key = JSON.stringify(n);
+    if (!unique.has(key)) { unique.set(key,n); notes.push(n); }
+  }
+  return unique.get(JSON.stringify(items[0]));
+}
+$('add').onclick = () => {
+  if (!text.value.trim()) { text.focus(); return; }
+  const n = {frame:draft?.frame ?? frame,text:text.value.trim(),rect:draft?.rect};
+  selected = merge([n]); draft = null; text.value = '';
+  seek(n.frame); render();
+  $('notice').textContent = '已记在 F' + n.frame + '。关闭前请导出。';
+};
+$('save').onclick = () => {
+  const list = notes.map(n => ({...n,shot:shotAt(n.frame).id,timecode:timecode(n.frame)}));
+  const file = new Blob([JSON.stringify({...lock,notes:list},null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = movie.replace(/\.mp4$/i,'') + '-notes.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href),30000);
+  $('notice').textContent = '已请求导出 ' + list.length + ' 条批注。' + (draft ? '草稿未计入。' : '');
+};
+function normalized(n) {
+  const {frame:f, text:t, rect:r} = n;
+  if (!Number.isInteger(f) || f<0 || f>=total || typeof t !== 'string' || !t.trim()) throw Error();
+  if (r !== undefined && !(Array.isArray(r) && r.length===4 && r.every(x => Number.isFinite(x) && x>=0 && x<=1)
+      && r[2]>0 && r[3]>0 && r[0]+r[2]<=1+1e-9 && r[1]+r[3]<=1+1e-9)) throw Error();
+  return {frame:f,text:t.trim(),rect:r};
+}
+$('load').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  e.target.value = '';
+  try {
+    const obj = JSON.parse(await file.text());
+    if (Object.keys(lock).some(k => obj[k] !== lock[k])) {
+      $('notice').textContent = '影片或分镜版本不同，未导入。'; return;
+    }
+    const before = notes.length;
+    merge(obj.notes.map(normalized));
+    render(); display(frame);
+    $('notice').textContent = '已新增 ' + (notes.length-before) + ' 条批注。';
+  } catch { $('notice').textContent = '批注格式或坐标错误，未导入。'; }
+};
+merge(initial); render(); display(0);
+</script>
+</html>

@@ -1,0 +1,21 @@
+{
+  "experiment": "demo-elevator-01",
+  "platform": "x",
+  "hypothesis": "先让观众看到空走廊，能否比先交代楼层更容易让人看过前三秒？",
+  "variable": "visual_hook",
+  "control": "A",
+  "variants": {
+    "A": "楼层数字停在 17",
+    "B": "电梯门开了，走廊没人"
+  },
+  "fixed": {
+    "title": "十七楼的快递",
+    "spoken_hook": "这回你自己来拿。",
+    "text_hook": "电梯屏上的 17",
+    "format": "横版悬疑短剧",
+    "angle": "快递员视角"
+  },
+  "metric": "held_3s",
+  "window_hours": 48,
+  "min_views": 500
+}
