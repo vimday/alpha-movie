@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>对比审片 · Alpha Movie</title>
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#0e1014; --panel:#171a20; --line:#30343c; --text:#f4efe8; --sub:#abb3be;
+  --gold:#ffca82; --blue:#a6cdff; --mono:ui-monospace,"SFMono-Regular",Menlo,monospace;
+  font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+* { box-sizing:border-box }
+body { margin:0 auto; max-width:1720px; background:var(--bg); color:var(--text); padding:0 clamp(14px,2.5vw,48px) 24px }
+button,select,input { font:inherit; color:inherit; border-radius:7px; border:1px solid var(--line); background:var(--panel); min-width:0; min-height:36px; padding:6px 11px }
+button,select { cursor:pointer; font-weight:500; font-size:13px }
+button { display:inline-flex; align-items:center; justify-content:center; gap:7px; line-height:1.35 }
+button:not(:disabled):hover,select:hover { border-color:var(--gold); background-color:#2a2c30 }
+button:focus-visible,select:focus-visible,input:focus-visible { outline:2px solid var(--gold); outline-offset:2px }
+:disabled { cursor:default; opacity:.4 }
+[hidden] { display:none!important }
+svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; flex:none }
+h1,h2,h3,p,dl,dd { margin:0; overflow-wrap:anywhere }
+h1,h2 { font:600 clamp(19px,1.6vw,26px)/1.4 "Songti SC","Noto Serif SC",serif }
+h3 { font-size:14px; font-weight:600 }
+.small,dt { font-size:12px; color:var(--sub) }
+code,time,output,kbd { font-family:var(--mono); font-variant-numeric:tabular-nums }
+.row { display:flex; align-items:center; gap:8px }
+.grow { flex:1; min-width:0 }
+header { border-bottom:1px solid var(--line); min-height:74px; padding:16px 0 }
+#brand { font:600 12px var(--mono); letter-spacing:.12em; color:var(--gold); padding-right:14px; border-right:1px solid var(--line); margin-right:8px }
+#brand svg { width:25px; height:25px }
+#spec { margin-left:12px; font:12px var(--mono); color:var(--sub) }
+main { display:grid; grid-template-columns:minmax(0,1fr) clamp(324px,29vw,452px); gap:clamp(20px,2.6vw,48px); margin-top:22px }
+section,aside { min-width:0 }
+#player:fullscreen { overflow:auto; background:var(--bg); padding:12px }
+#player:fullscreen #screen { height:calc(100dvh - 240px); max-height:none; width:100% }
+#switch { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto; gap:7px }
+#switch button { background:transparent; border-color:transparent; color:var(--sub) }
+#switch .version { --tone:var(--blue); padding:7px 10px; background:var(--panel); border-color:var(--line) }
+#switch #versionB { --tone:var(--gold) }
+#switch .version b { color:var(--tone); font:600 13px var(--mono); background:#ffffff0c; border-radius:4px; padding:3px 6px }
+#switch .version span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+#switch .version[aria-pressed=true] { color:var(--tone); background:color-mix(in srgb,var(--tone) 9%,var(--bg)); border-color:color-mix(in srgb,var(--tone) 56%,var(--bg)) }
+#switch .version[aria-pressed=true] b { background:var(--tone); color:var(--bg) }
+#switch button:hover { color:var(--text); border-color:var(--sub) }
+#screen { position:relative; isolation:isolate; margin:14px 0; aspect-ratio:16/9; background:#000; cursor:pointer; overflow:hidden; border-radius:5px }
+video { position:absolute; width:100%; height:100%; object-fit:contain; pointer-events:none }
+video[aria-hidden=true] { opacity:0 }
+#notice { position:absolute; bottom:10%; width:100%; text-align:center; padding:8px; background:#180e0ce8; color:#ffc3b9 }
+#position { flex-wrap:wrap; gap:6px }
+#clock { font-size:18px; letter-spacing:.03em }
+#frame { font:13px var(--mono); padding:4px 6px; min-height:29px; width:6.5em }
+#here { color:var(--gold); font-size:12px }
+#track { position:relative; height:36px; margin:2px 0 9px }
+#segments { position:absolute; inset:11px 0; display:flex; overflow:hidden; border-radius:3px }
+#segments i { background:#424850; box-shadow:inset -1px 0 var(--bg); min-width:0 }
+#segments .changed { background:#916d42 }
+#segments .current { background:var(--gold) }
+#interval { position:absolute; top:6px; bottom:6px; background:#a6cdff38; border:1px solid var(--blue); min-width:2px }
+#needle { position:absolute; height:24px; top:6px; width:2px; background:#fff; box-shadow:0 0 3px #000 }
+#needle::before { content:""; position:absolute; left:-4px; top:-4px; border:5px solid transparent; border-top:7px solid white }
+#seek { position:absolute; margin:0; padding:0; inset:0; width:100%; opacity:0; cursor:pointer; touch-action:pan-y }
+#track:focus-within { outline:1px solid var(--gold) }
+#transport,#loopBar { flex-wrap:wrap; justify-content:space-between; gap:8px }
+#transport .row { gap:5px }
+#play,#play:hover { color:#16120d; background:var(--gold); border-color:var(--gold); width:55px }
+#play svg { fill:currentColor; stroke:none }
+#loopBar { padding:13px 0; margin-top:14px; border-top:1px solid var(--line); border-bottom:1px solid var(--line) }
+#loopBar button[aria-pressed=true] { color:var(--blue); border-color:currentColor }
+#range { font-size:12px; color:var(--sub); white-space:nowrap }
+#guide { margin:14px 0; display:flex; flex-wrap:wrap; gap:8px 16px }
+kbd { border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:2px 5px; font-size:11px; color:var(--text) }
+#filterRow select { max-width:65%; min-height:40px; text-overflow:ellipsis }
+#filterRow #filter { max-width:45% }
+#caption { border-top:1px solid var(--line); margin-top:14px; padding-top:17px; align-items:baseline; flex-wrap:wrap }
+#shotId { font:600 14px var(--mono); color:var(--gold); overflow-wrap:anywhere }
+#listen { color:var(--gold); margin-top:8px }
+#pace { color:var(--sub); margin-top:6px }
+#shotTime { margin-top:6px; display:block }
+#decision { background:linear-gradient(100deg,#ffca8213,#ffca8207); border-left:2px solid var(--gold); padding:14px 16px; margin:18px 0 22px }
+#decision .row { flex-wrap:wrap }
+#decision h3 { color:var(--gold); min-width:5em }
+#decision p,dd { white-space:pre-line; line-height:1.72 }
+#decision p { margin-top:8px }
+#tags { display:flex; gap:5px; flex-wrap:wrap }
+#tags span { color:var(--gold); font-size:12px; line-height:1.5; padding:2px 7px; border-radius:4px; background:#ffca8214; overflow-wrap:anywhere }
+#notes h3 { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding-bottom:10px }
+#notes h3 span { color:var(--blue) }
+#notes dl { display:grid; grid-template-columns:3.2em minmax(0,1fr); align-items:start; row-gap:0 }
+dt,dd { border-top:1px solid var(--line); padding:11px 0 }
+dt { padding-top:14px }
+@media(min-width:961px) {
+  #player { position:sticky; top:12px; align-self:start }
+  #screen { max-height:calc(100dvh - 330px); min-height:240px; width:100% }
+}
+@media(max-width:960px) {
+  main { grid-template-columns:minmax(0,1fr); gap:18px; margin-top:15px }
+  #guide { display:none }
+  header { min-height:60px }
+}
+@media(max-width:600px) {
+  :root { font-size:14px }
+  #brand { padding-right:7px; margin-right:0 }
+  #brand span,#spec,#summary,#duration,#screenSize span { display:none }
+  #screen { margin:10px 0 }
+  header { padding:10px 0 }
+  button,select { min-height:40px; padding:6px 9px }
+  #switch { gap:3px }
+  #switch .version { padding:6px }
+  #transport,#transport .row { gap:4px }
+  #transport button { padding:6px 8px }
+  #play { width:40px }
+  #clock { font-size:16px }
+  #here { max-width:29%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  #loopBar { margin-top:10px; padding:10px 0; gap:6px }
+  #loopBar .row { gap:5px }
+  #range { font-size:11px }
+  #frame { font-size:16px; width:5.8em }
+}
+@media(max-width:380px) {
+  #transport button { padding:5px 6px; font-size:12px }
+  #transport svg { width:15px }
+  #loopBar button,#loopBar select { padding:5px 7px }
+}
+</style>
+</head>
+<body>
+<header class="row">
+  <div id="brand" class="row">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 10 4h4l8 16h-5L12 10 7 20zM9 19h6"/></svg>
+    <span>ALPHA MOVIE</span>
+  </div>
+  <h1 id="title" class="grow"></h1>
+  <span id="summary" class="small"></span><span id="spec"></span>
+</header>
+<main>
+<section id="player" aria-label="版本对比播放器">
+  <div id="switch" role="group" aria-label="切换画面与原声">
+    <button id="versionA" class="version" aria-pressed="false"><b>A</b><span id="beforeLabel"></span></button>
+    <button id="versionB" class="version" aria-pressed="true"><b>B</b><span id="afterLabel"></span></button>
+    <button id="audio" aria-label="静音" aria-pressed="false" title="静音或恢复原声 (M)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="wave" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg>
+    </button>
+    <button id="screenSize" aria-label="全屏" title="全屏">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
+    </button>
+  </div>
+  <div id="screen" title="播放或暂停">
+    <video id="a" preload="auto" playsinline muted aria-hidden="true"></video>
+    <video id="b" preload="auto" playsinline aria-hidden="false"></video>
+    <p id="notice" role="alert" hidden></p>
+  </div>
+  <div id="position" class="row">
+    <output id="clock"></output><time id="duration" class="small"></time>
+    <div class="grow"></div><code id="here"></code>
+    <label for="frame" class="small">帧</label>
+    <input type="number" id="frame" min="0" step="1" inputmode="numeric" aria-label="定位绝对帧">
+  </div>
+  <div id="track">
+    <div id="segments"></div><div id="interval" hidden></div><div id="needle"></div>
+    <input type="range" id="seek" min="0" value="0" step="1" aria-label="全片时间线">
+  </div>
+  <div class="row" id="transport">
+    <div class="row"><button id="prevShot" title="上一镜 ([)">上一镜</button><button id="nextShot" title="下一镜 (])">下一镜</button></div>
+    <div class="row">
+      <button id="prevFrame" title="上一帧 (←)" aria-label="上一帧"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7z"/></svg></button>
+      <button id="play" title="播放或暂停 (Space)" aria-label="播放"><svg viewBox="0 0 24 24"><path id="playIcon" d="M6 4v16l14-8z"/></svg></button>
+      <button id="nextFrame" title="下一帧 (→)" aria-label="下一帧"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></svg></button>
+    </div>
+    <button id="focus" title="本镜观察帧 (F)">观察帧</button>
+  </div>
+  <div id="loopBar" class="row">
+    <div class="row">
+      <button id="loop" title="循环或取消 (L)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 0 1 3-3h13l-3-3m3 3-3 3m3 4v2a3 3 0 0 1-3 3H4l3 3m-3-3 3-3"/></svg>循环</button>
+      <select id="mode" aria-label="循环范围"><option value="shot">整镜</option><option value="in">入剪点</option><option value="out">出剪点</option></select>
+      <select id="handles" aria-label="前后余量"><option value="0.5">± 0.5 秒</option><option value="1" selected>± 1 秒</option><option value="2">± 2 秒</option></select>
+    </div>
+    <output id="range"></output>
+    <select id="speed" aria-label="播放速度"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
+  </div>
+  <div id="guide" class="small">
+    <span><kbd>A</kbd> <kbd>B</kbd> 切换画面和原声</span><span><kbd>空格</kbd> 播放</span><span><kbd>←</kbd> <kbd>→</kbd> 逐帧</span>
+    <span><kbd>[</kbd> <kbd>]</kbd> 切镜</span><span><kbd>F</kbd> 观察帧</span><span><kbd>L</kbd> 循环</span><span><kbd>R</kbd> 复听</span>
+  </div>
+</section>
+<aside aria-label="逐镜审片">
+  <div class="row" id="filterRow">
+    <select id="shot" class="grow" aria-label="选择镜头"></select>
+    <select id="filter" aria-label="按改动筛选"></select>
+  </div>
+  <div class="row" id="caption"><code id="shotId"></code><h2 id="shotTitle" class="grow"></h2></div>
+  <time id="shotTime" class="small"></time>
+  <p class="small" id="pace" hidden></p>
+  <button id="listen" aria-pressed="false" title="以原速循环本镜原声 (R)">循环听本镜</button>
+  <section id="decision">
+    <div class="row"><h3 class="grow">B 版处理</h3><div id="tags"></div></div>
+    <p id="result"></p>
+  </section>
+  <section id="notes">
+    <h3><span>A 版观察</span><code class="small" id="focusTime"></code></h3>
+    <dl>
+      <dt>叙事</dt><dd id="story"></dd>
+      <dt>表演</dt><dd id="acting"></dd>
+      <dt>剪辑</dt><dd id="cut"></dd>
+      <dt>声音</dt><dd id="sound"></dd>
+      <dt>节奏</dt><dd id="rhythm"></dd>
+    </dl>
+  </section>
+</aside>
+</main>
+<script type="application/json" id="meta">@@META@@</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('meta').textContent);
+const {fps, shots, frame_map:forward} = data;
+const lengths = [data.reference_frames ?? data.total_frames, data.total_frames];
+let total = lengths[1], listening = false, listenAt = 0;
+const reverse = [];
+// If several old frames share a new index, only the last one survived conform.
+forward?.forEach((b,a) => { reverse[b] = a; });
+function mapped(frame, from) {
+  const n = forward ? (from ? reverse[frame] : forward[frame]) : frame;
+  return Math.min(lengths[1-from]-1, n);
+}
+function bounds(s) {
+  return active || !forward ? [s.start_frame,s.end_frame,s.focus_frame]
+                            : [s.reference_start,s.reference_end,s.reference_focus];
+}
+const seconds = frames => (frames/fps).toFixed(2) + ' 秒';
+const media = [$('a'), $('b')], versions = [$('versionA'), $('versionB')];
+const changed = shots.filter(s => s.changes.length);
+let active = 1, muted = false, selected = 0, visible = shots, current = shots[0].focus_frame;
+let loop = false, start = 0, end = total, animation;
+const clip = () => media[active];
+const within = n => Math.max(0, Math.min(total - 1, Math.floor(n)));
+const frameAt = seconds => within(seconds * fps + 1e-6);
+const shotAt = frame => shots.find(s => bounds(s)[1] > frame);
+const pad = n => String(n).padStart(2,'0');
+function tc(n) {
+  const sec = Math.floor(n / fps);
+  return [Math.floor(sec / 3600), Math.floor(sec / 60) % 60, sec % 60, n % fps].map(pad).join(':');
+}
+function text(id, value) { $(id).textContent = value; }
+function pressed(id, on) { $(id).setAttribute('aria-pressed', String(on)); }
+function failure(message) {
+  text('notice', message);
+  $('notice').hidden = false;
+}
+document.title = data.title + ' · 对比审片';
+text('title', data.title);
+text('summary', shots.length + ' 镜　·　' + changed.length + ' 镜改动');
+text('spec', fps + ' FPS');
+if (forward) {
+  text('summary', shots.length + ' 镜　·　全片缩短 ' + seconds(lengths[0]-lengths[1]));
+  $('pace').hidden = false;
+}
+text('beforeLabel', data.before_label);
+text('afterLabel', data.after_label);
+text('duration', '/ ' + tc(total));
+versions.forEach((button,i) => button.title = button.textContent);
+$('seek').max = $('frame').max = total - 1;
+for (const shot of shots) {
+  const bar = document.createElement('i');
+  bar.style.flex = String(shot.end_frame - shot.start_frame);
+  bar.classList.toggle('changed', !!shot.changes.length);
+  $('segments').append(bar);
+}
+
+function refreshTimeline() {
+  total = lengths[active];
+  text('duration','/ ' + tc(total));
+  $('seek').max = $('frame').max = total - 1;
+  shots.forEach((shot,i) => {
+    const [a,b] = bounds(shot);
+    $('segments').children[i].style.flex = String(b-a);
+  });
+}
+
+// Pin the cue at the user's frame, even when playback crosses into another shot.
+function exchange(frame, a, b) {
+  const cues = data.cues?.[active] || [];
+  // SRT timestamps are rounded to milliseconds, even at a frame boundary.
+  const ms = Math.round(frame * 1000 / fps);
+  const low = Math.round(a * 1000 / fps), high = Math.round(b * 1000 / fps);
+  let i = cues.findIndex(([first,last]) => first <= ms && ms < last);
+  if (i < 0) {
+    // Between lines, replay the hand-off. Never borrow a cue from an unrelated shot.
+    i = cues.findLastIndex(([first,last]) => first <= ms && last > low);
+    if (i < 0) i = cues.findIndex(([first,last]) => last > low && first < high);
+  }
+  if (i < 0) return null;
+  const [first,last] = cues[i], next = cues[i+1];
+  const pair = next && next[0] - last <= 1750;
+  const finish = pair ? Math.max(last, next[1]) : last;
+  return {
+    start:Math.max(0, Math.floor((first - 160) * fps / 1000)),
+    end:Math.min(total, Math.ceil((finish + 180) * fps / 1000)),
+    label:pair ? '复听接话' : '复听本句'
+  };
+}
+
+function listenLabel(cue) {
+  const label = cue ? cue.label : '循环听本镜';
+  text('listen',listening ? '停止复听' : label);
+  $('listen').title = listening ? '停止复听 (R)' : '以原速' + label + ' (R)';
+}
+// Keep the chosen note visible while the loop plays through neighbouring shots.
+function updateRange() {
+  const [a,b] = bounds(shots[selected]), mode = listening ? 'shot' : $('mode').value;
+  const extra = listening ? 0 : Math.max(1, Math.round(Number($('handles').value) * fps));
+  start = Math.max(0, (mode === 'out' ? b : a) - extra);
+  end = Math.min(total, (mode === 'in' ? a : b) + extra);
+  const anchor = current >= a && current < b ? current : bounds(shots[selected])[2];
+  const cue = exchange(listening ? listenAt : anchor, a, b);
+  if (listening && cue) { start = cue.start; end = cue.end; }
+  pressed('listen',listening);
+  listenLabel(cue);
+  text('range', tc(start) + ' — ' + tc(end));
+  $('interval').style.left = 100 * start / total + '%';
+  $('interval').style.width = 100 * (end - start) / total + '%';
+  $('interval').hidden = !loop;
+  pressed('loop',loop);
+}
+function renderShot(shot) {
+  selected = shots.indexOf(shot);
+  const i = visible.indexOf(shot);
+  // A filter narrows navigation only. While playing, notes still follow the picture.
+  const picker = $('shot');
+  if (picker.children.length > visible.length) picker.remove(visible.length);
+  if (i < 0) {
+    const now = new Option(shot.id + '　' + shot.title);
+    now.disabled = true;
+    picker.add(now);
+  }
+  picker.selectedIndex = i < 0 ? visible.length : i;
+  $('prevShot').disabled = visible[0].start_frame >= shot.start_frame;
+  $('nextShot').disabled = visible.at(-1).start_frame <= shot.start_frame;
+  text('shotTitle',shot.title);
+  text('shotId',shot.id);
+  const [a,b,point] = bounds(shot);
+  text('shotTime',tc(a) + ' — ' + tc(b) + '　·　' + (b-a) + ' 帧');
+  text('focusTime',forward
+    ? '对照点 A F' + shot.reference_focus + ' · B F' + shot.focus_frame
+    : '对照点 ' + tc(point) + '　F' + point);
+  if (forward) {
+    const old = shot.reference_end-shot.reference_start, now = shot.end_frame-shot.start_frame;
+    const delta = old === now ? '时长不变' : (old > now ? '缩短 ' : '延长 ') + seconds(Math.abs(old-now));
+    text('pace','A ' + seconds(old) + ' → B ' + seconds(now) + '　·　' + delta);
+  }
+  text('result',shot.decision);
+  $('tags').replaceChildren();
+  for (const tag of shot.changes.length ? shot.changes : ['保留']) {
+    const span = document.createElement('span');
+    span.textContent = tag;
+    $('tags').append(span);
+  }
+  for (const key of ['story','acting','cut','sound','rhythm']) text(key,shot[key]);
+  Array.from($('segments').children).forEach((el,j) => el.classList.toggle('current',j === selected));
+  updateRange();
+}
+function draw(n) {
+  current = within(n);
+  const here = shotAt(current);
+  if (!loop && here !== shots[selected]) renderShot(here);
+  if (!loop && data.cues?.[active]?.length) listenLabel(exchange(current,...bounds(here)));
+  text('here',here.id);
+  text('clock',tc(current));
+  if (document.activeElement !== $('frame')) $('frame').value = current;
+  $('seek').value = current;
+  $('seek').setAttribute('aria-valuetext',tc(current));
+  $('needle').style.left = 100 * current / Math.max(total - 1,1) + '%';
+  $('prevFrame').disabled = current === 0;
+  $('nextFrame').disabled = current === total - 1;
+}
+function seek(n) {
+  n = within(n);
+  // Seek just inside the desired frame, avoiding rounding onto the preceding frame.
+  clip().currentTime = (n + .1) / fps;
+  media[1-active].currentTime = (mapped(n,active) + .1) / fps;
+  draw(n);
+}
+function stopLoop() {
+  loop = listening = false;
+  updateRange();
+}
+function inspect(n) {
+  clip().pause();
+  stopLoop();
+  seek(n);
+}
+function go(shot) {
+  if (!shot) return;
+  if (listening) listenAt = bounds(shot)[2];
+  renderShot(shot);
+  if (loop) seek(start);
+  else inspect(bounds(shot)[2]);
+}
+function move(delta) {
+  const from = shots[selected].start_frame;
+  go(delta > 0 ? visible.find(s => s.start_frame > from) : visible.findLast(s => s.start_frame < from));
+}
+$('prevShot').onclick = () => move(-1);
+$('nextShot').onclick = () => move(1);
+$('prevFrame').onclick = () => inspect(current - 1);
+$('nextFrame').onclick = () => inspect(current + 1);
+$('focus').onclick = () => inspect(bounds(shots[selected])[2]);
+$('shot').onchange = () => go(visible[$('shot').selectedIndex]);
+$('seek').oninput = () => inspect(Number($('seek').value));
+$('frame').onfocus = () => clip().pause();
+$('frame').onchange = () => {
+  const n = $('frame').valueAsNumber;
+  if (Number.isFinite(n)) inspect(n);
+  $('frame').value = current;
+};
+$('frame').onkeydown = e => { if (e.key === 'Enter') $('frame').blur(); };
+const filters = [
+  ['全部',shots], ['仅改动',changed], ['保留',shots.filter(s => !s.changes.length)]
+];
+for (const tag of new Set(shots.flatMap(s => s.changes))) {
+  filters.push([tag, shots.filter(s => s.changes.includes(tag))]);
+}
+filters.forEach(([name,list],i) => {
+  const option = new Option(name + ' · ' + list.length, String(i));
+  option.disabled = !list.length;
+  $('filter').add(option);
+});
+$('filter').onchange = () => {
+  visible = filters[$('filter').selectedIndex][1];
+  $('shot').replaceChildren();
+  for (const s of visible) $('shot').add(new Option(s.id + '　' + s.title));
+  const here = shotAt(current);
+  go(visible.includes(here) ? here : visible[0]);
+};
+
+// Only the selected element can play or be audible, even on a rapid A/B/A switch.
+function transport() {
+  const paused = clip().paused;
+  $('play').setAttribute('aria-label', paused ? '播放' : '暂停');
+  $('playIcon').setAttribute('d',paused ? 'M6 4v16l14-8z' : 'M5 4h5v16H5zM14 4h5v16h-5z');
+}
+function play() {
+  const video = clip();
+  if (video.ended) seek(loop ? start : 0);
+  video.play().catch(err => {
+    if (video === clip() && err.name !== 'AbortError') failure('无法播放，请检查两个版本的视频路径和浏览器支持。');
+  });
+}
+function tick() {
+  const video = clip();
+  if (video.paused) return;
+  if (!video.seeking) {
+    if (loop && video.currentTime >= end / fps) seek(start);
+    else {
+      const n = frameAt(video.currentTime);
+      if (n !== current) draw(n);
+    }
+  }
+  animation = requestAnimationFrame(tick);
+}
+function switchTo(i) {
+  if (active === i) return;
+  const old = clip(), resume = !old.paused;
+  old.muted = true;
+  old.pause();
+  const source = resume ? frameAt(old.currentTime) : current;
+  const target = mapped(source,active);
+  const time = resume && !forward ? old.currentTime : (target + .1) / fps;
+  old.setAttribute('aria-hidden','true');
+  pressed(versions[active].id,false);
+  if (listening) listenAt = mapped(listenAt,active);
+  active = i;
+  refreshTimeline();
+  renderShot(shots[selected]);
+  const outside = loop && (target < start || target >= end);
+  clip().currentTime = outside ? (start + .1)/fps : time;
+  draw(outside ? start : target);
+  clip().muted = muted;
+  clip().setAttribute('aria-hidden','false');
+  pressed(versions[i].id,true);
+  $('notice').hidden = !clip().error;
+  transport();
+  if (resume) play();
+}
+media.forEach((video,i) => {
+  versions[i].onclick = () => switchTo(i);
+  video.onplay = () => {
+    if (clip() !== video) { video.pause(); return; }
+    cancelAnimationFrame(animation);
+    transport();
+    tick();
+  };
+  video.onpause = () => {
+    if (video !== clip() || !video.paused) return;
+    cancelAnimationFrame(animation);
+    if (!video.seeking) draw(frameAt(video.currentTime));
+    transport();
+  };
+  video.onended = () => {
+    if (video === clip() && loop) { seek(start); play(); }
+  };
+  video.onerror = () => failure('未能读取 ' + versions[i].textContent + '。请保留审片页与影片的相对位置。');
+  video.src = i ? data.after : data.before;
+});
+$('play').onclick = $('screen').onclick = () => clip().paused ? play() : clip().pause();
+$('audio').onclick = () => {
+  muted = !muted;
+  clip().muted = muted;
+  pressed('audio',muted);
+  $('wave').setAttribute('d', muted ? 'M16 9l6 6m-6 0 6-6' : 'M16 8q4 4 0 8M19 5q7 7 0 14');
+};
+$('speed').onchange = () => { for (const video of media) video.playbackRate = Number($('speed').value); };
+$('listen').onclick = () => {
+  if (listening) { clip().pause(); stopLoop(); return; }
+  if (muted) $('audio').onclick();
+  $('speed').value = '1';
+  $('speed').onchange();
+  listenAt = shotAt(current) === shots[selected] ? current : bounds(shots[selected])[2];
+  listening = loop = true;
+  updateRange();
+  seek(start);
+  play();
+};
+$('loop').onclick = () => {
+  listening = false;
+  loop = !loop;
+  updateRange();
+  if (loop) { seek(start); play(); }
+  else draw(current);
+};
+$('mode').onchange = $('handles').onchange = () => {
+  listening = false;
+  updateRange();
+  if (loop) seek(start);
+};
+$('screenSize').hidden = !document.fullscreenEnabled;
+$('screenSize').onclick = async () => {
+  if (document.fullscreenElement) await document.exitFullscreen();
+  else await $('player').requestFullscreen();
+};
+const keys = {' ': 'play', a:'versionA', b:'versionB', arrowleft:'prevFrame', arrowright:'nextFrame',
+              '[':'prevShot', ']':'nextShot', f:'focus', l:'loop', m:'audio', r:'listen'};
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.target.matches('input[type=number],select')) return;
+  const key = e.key.toLowerCase();
+  if (!Object.hasOwn(keys,key)) return;
+  e.preventDefault();
+  if (!e.repeat || key.startsWith('arrow')) $(keys[key]).click();
+});
+$('filter').onchange();
+function openPosition() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const old = params.get('a');
+  if (old && /^\d+$/.test(old)) {
+    switchTo(0);
+    inspect(Number(old));
+    return;
+  }
+  const value = params.get('f');
+  if (value && /^\d+$/.test(value)) inspect(active ? Number(value) : mapped(Math.min(Number(value),lengths[1]-1),1));
+  else go(shots.find(shot => shot.id === params.get('shot')));
+}
+openPosition();
+window.addEventListener('hashchange',openPosition);
+</script>
+</body>
+</html>

@@ -26,6 +26,7 @@ qc.json
 # Rendered review and screening pages contain an embedded copy of the film
 *.html
 !templates/review/director.html
+!templates/review/finecut.html
 !templates/audience/screening.html
 
 # Media, subtitles, proxies, archives and model weights

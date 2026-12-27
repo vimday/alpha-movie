@@ -4,12 +4,12 @@
 
 ## 开发环境
 
-使用 Python 3.11 或更新版本。核心工具只用标准库。媒体测试需要带 libx264 和 AAC 的 FFmpeg 以及 ffprobe，屏幕合成需要 NumPy。可以在虚拟环境中安装可选依赖。
+使用 Python 3.11 或更新版本。剪辑表和对白节奏检查只用标准库。媒体测试需要带 libx264 和 AAC 的 FFmpeg 以及 ffprobe。屏幕合成需要 NumPy，音频变速另需 SciPy，字幕、封面和对照小样用 Pillow。Linux 可安装 `fonts-dejavu-core` 做英文渲染测试，中文渲染建议加装 `fonts-noto-cjk`。播放器交互测试使用 Node.js 22。
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python3 -m pip install numpy
+python3 -m pip install numpy scipy "Pillow>=10.1"
 python3 -m unittest discover -s tests -v
 ```
 

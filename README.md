@@ -39,6 +39,9 @@ python3 tools/sb2gflow.py "$board" --stage previs --shots S03
 | 导出生成命令 | [sb2gflow](tools/sb2gflow.py) | 文生视频、首帧或参考图命令预览 |
 | 做画内屏显、替换局部镜头 | [屏幕合成](tools/screen-composite.py) · [补拍映射](tools/cinema_inserts.py) | 透视合成图、保留原时长的替换镜表 |
 | 看样片、定位卡顿 | [逐帧审片](tools/cinema_review.py) · [运动检查](tools/check_motion.py) | 单文件 HTML、带版本校验的批注、局部帧差 |
+| 复听接话、收短停顿 | [对白剪辑与审片](docs/finecut.md) · [节奏表](tools/dialogue_timing.py) · [音频](tools/dialogue_audio.py) | 帧映射、保音高混音、新旧对白对照小样 |
+| 逐镜比较两版成片 | [复剪](tools/cinema_finecut.py) · [逐镜测量](tools/shot_evidence.py) · [离线对照](tools/finecut_review.py) | A/B 播放器、五帧联系表、OTIO、EDL |
+| 从横版剪竖版 | [竖版剪辑](tools/cinema_short.py) | 单画面或上下分屏、逐镜字幕位置、封面与质检报告 |
 | 比较两版开场 | [开场试剪](tools/cut-hooks.py) · [线下盲测](tools/screen_openings.py) | 共用声音和正片的多版剪辑、匿名答卷 |
 | 选题和复盘 | [audience](tools/audience.py) | 同作者基线、按轮配对的发布数据分析 |
 
@@ -54,7 +57,7 @@ python3 tools/cinema_rehearsal.py productions/my-film/storyboard.json \
   --srt productions/my-film/rehearsal.srt
 ```
 
-真实的剧本、提示词、授权、音视频、报表与审片页都留在 `productions/`，整个目录默认忽略。离线审片和盲测 HTML 内嵌完整视频，分享前按原片处理。仓库只附虚构文本样例和模拟数据。
+真实的剧本、提示词、授权、音视频、报表与审片页都留在 `productions/`，整个目录默认忽略。单片审片和盲测 HTML 内嵌完整视频，分享前按原片处理。双版本审片页用相对路径读取两部 MP4，移动时保留原目录结构。仓库只附虚构文本样例和模拟数据。
 
 ## 开发与测试
 
@@ -62,7 +65,7 @@ python3 tools/cinema_rehearsal.py productions/my-film/storyboard.json \
 python3 -m unittest discover -s tests -v
 ```
 
-媒体测试需要 `ffmpeg` 和 `ffprobe`，编码需要 libx264、AAC。屏幕合成另需 NumPy。测试在临时目录生成测试信号，缺少媒体依赖时会跳过对应测试。详见[参与开发](CONTRIBUTING.md)。
+媒体测试需要 `ffmpeg` 和 `ffprobe`，编码需要 libx264、AAC。完整测试还需 NumPy、SciPy 和 Pillow。测试在临时目录生成测试信号，缺少媒体依赖时会跳过对应测试。详见[参与开发](CONTRIBUTING.md)。
 
 ## 接下来的方向
 

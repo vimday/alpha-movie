@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Run the local editing tools in the caller's Python environment."""
+
+import argparse
+import os
+import sys
+from pathlib import Path
+
+COMMANDS = {
+    "pace": "dialogue_timing.py",
+    "dialogue-audio": "dialogue_audio.py",
+    "dialogue-reel": "dialogue_reel.py",
+    "finecut": "cinema_finecut.py",
+    "evidence": "shot_evidence.py",
+    "short": "cinema_short.py",
+}
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=COMMANDS)
+    parser.add_argument("args", nargs=argparse.REMAINDER)
+    options = parser.parse_args()
+    script = Path(__file__).resolve().parents[1] / "tools" / COMMANDS[options.command]
+    os.execv(sys.executable, [sys.executable, str(script), *options.args])

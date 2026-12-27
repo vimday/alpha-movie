@@ -1,0 +1,8 @@
+{
+  "fps": 24,
+  "segments": [
+    {"mode": "speech", "start": 100, "end": 148, "frames": 44, "note": "快递员收回箱子，一口气说完。"},
+    {"mode": "pause", "start": 148, "end": 156, "frames": 5, "note": "留出对讲机接通的间隙。"},
+    {"mode": "speech", "start": 156, "end": 198, "frames": 37, "note": "收件人紧接上一句，留住尾音。"}
+  ]
+}
